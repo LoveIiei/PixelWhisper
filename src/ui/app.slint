@@ -1,0 +1,217 @@
+export component App inherits Window {
+    title: "Pixel Whisper";
+    min-width: 520px;
+    min-height: 580px;
+    background: #1a1a2e;
+
+    // Properties
+    in-out property <string> image-path: "";
+    in-out property <string> status-text: "Load an image to get started.";
+    in-out property <string> message-text: "";
+    in-out property <string> password-text: "";
+    in-out property <image> preview-image;
+    in-out property <bool> has-image: false;
+    in-out property <bool> busy: false;
+
+    // Callbacks
+    callback load-image();
+    callback encode-clicked();
+    callback decode-clicked();
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+
+        // Title
+        Text {
+            text: "Pixel Whisper";
+            font-size: 24px;
+            font-weight: 700;
+            color: #e0e0ff;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: "Hide encrypted messages inside images";
+            font-size: 13px;
+            color: #8888aa;
+            horizontal-alignment: center;
+        }
+
+        // Image area
+        Rectangle {
+            background: #16213e;
+            border-radius: 8px;
+            border-width: 2px;
+            border-color: #0f3460;
+            min-height: 200px;
+
+            if !has-image: VerticalLayout {
+                alignment: center;
+                Text {
+                    text: "No image loaded";
+                    font-size: 15px;
+                    color: #555577;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: "Click 'Load Image' below";
+                    font-size: 12px;
+                    color: #444466;
+                    horizontal-alignment: center;
+                }
+            }
+
+            if has-image: Image {
+                source: preview-image;
+                image-fit: contain;
+            }
+        }
+
+        // Load image button
+        Rectangle {
+            background: #0f3460;
+            border-radius: 6px;
+            height: 36px;
+
+            Text {
+                text: "Load Image";
+                color: #e0e0ff;
+                font-size: 14px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                clicked => {
+                    if !busy {
+                        load-image();
+                    }
+                }
+            }
+        }
+
+        // Message input
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: "Secret Message (leave empty to decode)";
+                font-size: 12px;
+                color: #8888aa;
+            }
+            Rectangle {
+                background: #16213e;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: #0f3460;
+                height: 80px;
+
+                msg-input := TextInput {
+                    x: 8px;
+                    y: 8px;
+                    width: parent.width - 16px;
+                    height: parent.height - 16px;
+                    color: #e0e0ff;
+                    font-size: 13px;
+                    text <=> message-text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Password input
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: "Password";
+                font-size: 12px;
+                color: #8888aa;
+            }
+            Rectangle {
+                background: #16213e;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: #0f3460;
+                height: 36px;
+
+                pw-input := TextInput {
+                    x: 8px;
+                    y: 4px;
+                    width: parent.width - 16px;
+                    height: parent.height - 8px;
+                    color: #e0e0ff;
+                    font-size: 13px;
+                    text <=> password-text;
+                    input-type: password;
+                }
+            }
+        }
+
+        // Buttons
+        HorizontalLayout {
+            spacing: 12px;
+
+            Rectangle {
+                background: #533483;
+                border-radius: 6px;
+                height: 40px;
+
+                Text {
+                    text: busy ? "Working..." : "Encode";
+                    color: #e0e0ff;
+                    font-size: 14px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => {
+                        if !busy {
+                            encode-clicked();
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                background: #0f3460;
+                border-radius: 6px;
+                height: 40px;
+
+                Text {
+                    text: busy ? "Working..." : "Decode";
+                    color: #e0e0ff;
+                    font-size: 14px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => {
+                        if !busy {
+                            decode-clicked();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Status
+        Rectangle {
+            background: #16213e;
+            border-radius: 6px;
+            height: 32px;
+
+            Text {
+                text: status-text;
+                color: #8888aa;
+                font-size: 12px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+}
